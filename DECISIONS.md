@@ -168,7 +168,7 @@ These are summaries, not the private architecture decision records. They exist s
 
 **Decision.** Implement OIDC authorization code flow with PKCE and RS256 token validation. Store sessions server-side with rolling idle (30m) and absolute (12h) timeouts using opaque cookie identifiers. Derive CSRF tokens statelessly from session secrets. Check session and membership permissions directly against PostgreSQL on every HTTP request.
 
-**Consequence.** Offboarding an analyst terminates access on their very next request, with MFA delegated to the customer's identity provider. Tested only against a stub IdP; no real Entra tenant, Google Workspace deferred. Implemented on an unmerged PR branch.
+**Consequence.** Offboarding an analyst terminates access on their very next request, with MFA delegated to the customer's identity provider. Tested only against a stub IdP; no real Entra tenant, Google Workspace deferred. Implemented and merged to `main` (PR #36).
 
 **Cost.** Database lookups occur on every authenticated request, and administrator user provisioning remains CLI-driven.
 
