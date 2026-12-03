@@ -180,7 +180,19 @@ These are summaries, not the private architecture decision records. They exist s
 
 **Decision.** Establish a three-layer boundary: static AST analysis pinning the OIDC client as the only network-capable backend code, global test socket guards intercepting non-loopback calls, and host-process runs under macOS `sandbox-exec` egress denial. Reconcile commercial assurance around a strict 6-status vocabulary, plainly listing uncompleted third-party certifications (pen tests, SOC 2, ISO 27001).
 
-**Consequence.** Technical buyers receive host-process network-denial evidence and a plain statement of security posture. Docker runtime egress is not verified.
+**Consequence.** Technical buyers receive host-process network-denial evidence and a plain statement of security posture. Docker runtime egress is not verified. The opt-in AI client added later (PR #41) is a second outbound-capable module, off by default.
 
 **Cost.** Formal third-party certifications remain future roadmap items funded by commercial pilots.
 
+
+---
+
+## D-016: Fine-tune a small model behind a deterministic validator
+
+**Context.** A language model can draft a case narrative faster than a person, but a regulated workflow cannot accept unattributed prose, and many firms will not send case evidence to a hosted model. Base 3B models fit on customer hardware but do not follow a strict citation format: 1.1% of base drafts passed the checks.
+
+**Decision.** Fine-tune an open 3B model on teacher drafts that passed a deterministic validator, and keep that validator in the request path. Each sentence must cite evidence from the case, thin evidence must produce an abstention, and one failed check discards the whole draft. The drafter sits behind a flag that is off by default. It never sets a tier or a review state.
+
+**Consequence.** The fine-tuned model passed 99.6% of 280 synthetic cases and kept that score after 4-bit quantisation, so it can run offline on a laptop. Merged to `main` (PR #41).
+
+**Cost.** The validator is both the training filter and the scorer, so the pass rate cannot show narrative quality. That needs human rating, which has not been done. Local drafts take about 20 seconds.

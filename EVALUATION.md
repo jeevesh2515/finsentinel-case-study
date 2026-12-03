@@ -34,9 +34,9 @@ flowchart LR
 
     subgraph Gates["3. Verification gates"]
         direction TB
-        V1["585 unit + 186 integration"]
+        V1["697 unit + 208 integration"]
         V2["Citation hash verification: 1.0"]
-        V3["Spend: $0.00 (mock mode)"]
+        V3["App gate spend: $0.00 (mock mode)"]
     end
 
     DataGen --> Harness --> Gates
@@ -74,16 +74,16 @@ The model evaluation protocol that defines the path from E1 to E2 is pre-registe
 
 ## Verified results
 
-All results below are from a single Apple Silicon macOS development machine running the local stack in mock-only mode. They describe the synthetic test setup and do **not** predict real-world fraud-detection performance.
+Except for section 5, all results below are from a single Apple Silicon macOS development machine running the local stack in mock-only mode. They describe the synthetic test setup and do **not** predict real-world fraud-detection performance.
 
-### 1. Test suite (2026-10-23)
+### 1. Test suite (2026-12-03)
 
-- **Value:** 585 unit tests, 186 integration tests, 7 Playwright E2E tests, and 5 Vitest tests passing.
+- **Value:** 697 unit tests and 208 integration tests passing; 8 Playwright E2E tests and 13 Vitest tests in the web gate.
 - **Dataset scope:** synthetic fixtures, disposable test databases, and a production web build.
-- **Test date:** 2026-10-23.
-- **Identifier:** post-acceptance local verification, network boundary, and web gate; internal commits omitted (source repository is private).
+- **Test date:** 2026-12-03 (Playwright last run 2026-12-02).
+- **Identifier:** post-merge local verification and web gate; internal commits omitted (source repository is private).
 - **Run type:** local, synthetic.
-- **Limitations:** a green local suite is not production proof, uptime, or a substitute for independent security testing. Counts grow over time; the 2026-10-22 record was 434 unit / 106 integration, the 2026-10-21 record was 404 unit / 95 integration, the 2026-10-17 record was 288 unit / 86 integration, and the 2026-10-12 pilot-kit gate was 285 / 86.
+- **Limitations:** a green local suite is not production proof, uptime, or a substitute for independent security testing. Counts grow over time; the 2026-10-23 record was 585 unit / 186 integration, the 2026-10-22 record was 434 unit / 106 integration, the 2026-10-21 record was 404 unit / 95 integration, the 2026-10-17 record was 288 unit / 86 integration, and the 2026-10-12 pilot-kit gate was 285 / 86.
 
 ### 2. Pipeline benchmark (2026-10-20)
 
@@ -137,13 +137,34 @@ Source record: the project's dated 10-case pilot-pack evaluation.
 - **Run type:** local, synthetic.
 - **Limitations:** these are project-specific scripted checks, not an external audit, penetration test, or certification.
 
+### 5. Fine-tuned drafter (2026-12-02)
+
+| Metric, 280 synthetic cases | Base 3B | Fine-tuned 3B | Fine-tuned, Q4_K_M GGUF | Teacher (gpt-oss-120b) |
+|---|---|---|---|---|
+| Schema valid | 1.1% | 100% | 100% | 100% |
+| Passes the validator | 1.1% | 99.6% | 99.6% | 88.9% |
+| Unsupported sentences | n/a | 0.1% | 0.1% | 2.6% |
+| Abstain recall | 5.4% | 100% | 100% | 100% |
+
+| Local application run, 10 synthetic cases each | Accepted | Rejected | Median latency |
+|---|---|---|---|
+| Before a validator fix | 4 | 6 | 20.5 s |
+| After the fix (new seed) | 10 | 0 | 20.4 s |
+
+- **Dataset scope:** 1,540 generated cases; 1,347 teacher drafts passed the validator; 982 used for training. The eval is 140 test cases and 140 from one scenario held out of training, and it includes cases whose teacher draft was rejected.
+- **Test date:** 2026-12-02.
+- **Identifier:** fine-tuning evidence record; internal commits omitted.
+- **Run type:** synthetic. Training and the 280-case eval ran on a Kaggle T4. The 10-case runs used Ollama on a 16 GB MacBook Air through the application's review route. Teacher drafts came from a hosted API.
+- **Provider spend:** teacher calls worth $2.33 at list price across two dataset versions, $1.21 of it for the final one. Kaggle time was free.
+- **Limitations:** the validator that scores the drafts also filtered the training data, so a pass shows rule-following, not narrative quality. No person has rated the drafts. Abstention cases were built by removing evidence. One scenario is held out. Ten cases are a smoke test, not a pass rate.
+
 ## Superseded figures
 
 These numbers appear in earlier public revisions and are kept only so a reader can reconcile them. They are not current.
 
 | Figure | Earlier value | Current value |
 |---|---|---|
-| Unit / integration tests | 288 / 86 (2026-10-17) | 404 / 95 (2026-10-21) |
+| Unit / integration tests | 288 / 86 (2026-10-17), 585 / 186 (2026-10-23) | 697 / 208 (2026-12-03) |
 | Pack assembly p50 | 177.5 ms (2026-10-09), 243.7 ms (2026-10-17) | 43.86 ms (2026-10-20) |
 | Ingestion throughput | 36.13 req/s (2026-10-07) | 137.3 events/s (2026-10-20) |
 | Model feature count | 14 | 18 |
@@ -173,8 +194,8 @@ These items are recorded with provenance in a private review report outside this
 
 ## Synthetic-data disclaimer
 
-Every number in this document comes from synthetic or mock runs on a local machine. None of it is evidence of real-world AML detection, prevention, or regulatory performance. Anomaly scores are triage priorities, not fraud probabilities.
+Every number in this document comes from synthetic or mock runs, on a local machine or a Kaggle notebook. None of it is evidence of real-world AML detection, prevention, or regulatory performance. Anomaly scores are triage priorities, not fraud probabilities.
 
 ## Funding and cost statement
 
-All recorded gates ran with paid provider access disabled and a mock provider. Provider spend at every gate was $0.00. The cloud backend was never deployed; infrastructure was written and statically validated only. The static showcase is hosted on Vercel.
+All application gates ran with paid provider access disabled and a mock provider, at $0.00. Hosted models were used only with synthetic data: a 10-case summary check on 2026-11-06, and the fine-tuning teacher calls described in section 5. The cloud backend was never deployed; infrastructure was written and statically validated only. The static showcase is hosted on Vercel.

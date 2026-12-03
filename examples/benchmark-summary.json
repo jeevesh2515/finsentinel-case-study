@@ -7,15 +7,15 @@
     {
       "name": "test_suite",
       "value": {
-        "unit_passing": 585,
-        "integration_passing": 186,
-        "playwright_e2e": 7,
-        "vitest_route_tests": 5
+        "unit_passing": 697,
+        "integration_passing": 208,
+        "playwright_e2e": 8,
+        "vitest_tests": 13
       },
-      "date": "2026-10-23",
-      "gate": "local verification, network boundary, and web gate",
+      "date": "2026-12-03",
+      "gate": "post-merge local verification and web gate",
       "run_type": "local-synthetic",
-      "limitations": "Local suites only; not production proof. The 2026-10-22 record was 434 unit / 106 integration, the 2026-10-21 record was 404 unit / 95 integration, and the 2026-10-17 record was 288 unit / 86 integration."
+      "limitations": "Local suites only; not production proof. The 2026-10-23 record was 585 unit / 186 integration, the 2026-10-22 record was 434 unit / 106 integration, the 2026-10-21 record was 404 unit / 95 integration, and the 2026-10-17 record was 288 unit / 86 integration."
     },
     {
       "name": "ingestion",
@@ -88,9 +88,17 @@
       "name": "provider_spend_usd",
       "value": { "spend": 0.0 },
       "date": "2026-10-21",
-      "gate": "all recorded gates",
+      "gate": "all application gates",
       "run_type": "local-mock-synthetic",
       "limitations": "Mock provider with paid access disabled; says nothing about cost under real provider usage."
+    },
+    {
+      "name": "fine_tuned_drafter_validator_pass_pct",
+      "value": { "base_3b": 1.1, "fine_tuned_3b": 99.6, "fine_tuned_3b_q4_gguf": 99.6, "teacher_120b": 88.9, "cases": 280 },
+      "date": "2026-12-02",
+      "gate": "fine-tuning evidence record",
+      "run_type": "kaggle-synthetic",
+      "limitations": "The same validator filtered the training data; measures rule-following, not narrative quality. No human rating. Teacher calls cost $2.33 at list price."
     }
   ],
   "withheld": [

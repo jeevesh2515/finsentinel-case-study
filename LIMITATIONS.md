@@ -14,7 +14,7 @@ Published so that nothing in this case study can be mistaken for more than it is
 - **No production fraud-detection claim.** The anomaly score is a triage priority used to order review work, not a probability of fraud, and not a production operating point.
 - **No autonomous regulatory filing.** The system has no code path that files a report, blocks a payment, or contacts a regulator. Those actions are, by design, outside the product.
 - **No compliance certification.** Nothing here claims regulatory approval, certification, or legal advice. The product is not a substitute for legal, compliance, or MLRO judgement.
-- **Branch status.** Post-core work (warm-up, policy evidence, OIDC, network-boundary evidence, commercial assurance) is merged to `main` via PR #36 (commit `a2423ce`). The landing page upgrade sits on branch `feat/signal-ledger-landing` (ADR-015).
+- **Branch status.** Post-core work (warm-up, policy evidence, OIDC, network-boundary evidence, commercial assurance) is merged to `main` via PR #36 (commit `a2423ce`). The landing page upgrade (PR #37), and the opt-in AI layer and fine-tuned drafter (PR #41), are merged too. Merged does not mean independently reviewed.
 - **No customer, pilot, or revenue claim.** No customer has used the product; no paid pilot, deployment, or market validation exists.
 - **No performance guarantee.** Benchmarks are single-machine, synthetic, and non-contractual.
 
@@ -36,7 +36,8 @@ Published so that nothing in this case study can be mistaken for more than it is
 
 ## Model and provider dependencies
 
-- The recorded configuration runs a **mock model provider with paid provider access disabled**; therefore no claims about model quality, accuracy, or cost under real usage are possible.
+- The default configuration runs a **mock model provider with paid provider access disabled**, and the language-model layer is off. No claims about model quality, accuracy, or cost under real usage are possible.
+- The **fine-tuned drafter** was trained and evaluated on synthetic cases only, and scored by the same validator that filtered its training data. No person has rated its drafts. It takes about 20 seconds per draft on a laptop.
 - The model is an IsolationForest baseline trained on synthetic typologies. It has not been evaluated on authorised labelled data.
 - A real provider integration, if enabled later, introduces vendor dependency, pricing exposure, latency, and drift in model behaviour. A spend guard and redaction path exist, but running cost and quality have never been measured.
 - Generated prose is constrained to supplied evidence, but language-model output remains variable; the design compensates with abstention and hash checks, not with a correctness guarantee.

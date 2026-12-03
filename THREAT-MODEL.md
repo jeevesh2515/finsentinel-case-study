@@ -60,7 +60,7 @@ flowchart LR
 | Information disclosure across tenants | Tenant scope is enforced at the data layer for reads and writes; isolation failures do not reveal the existence of other tenants' records; outbound payloads are redacted before any provider call |
 | Denial of service and runaway cost | Rate limiting on public entry points; bounded retries with terminal failure states; provider spend bounded by a reservation guard before any call; no unbounded result sets |
 | Elevation of privilege | Read and write permissions checked per route; the review state machine is the only path between statuses; terminal states have no out-edges |
-| Prompt injection via retrieved content | Deterministic tier primacy; citations must match verified sources or the request fails closed; injected instructions in retrieved text cannot become application behaviour |
+| Prompt injection via retrieved content | Deterministic tier primacy; citations must match verified sources or the request fails closed; injected instructions in retrieved text cannot become application behaviour; model drafts are discarded whole unless every sentence passes the citation, figure, tier and wording checks |
 | Unsupported regulatory claims | Grounding validation: a draft referencing an unknown or mismatched citation is rejected rather than shown; weak evidence produces abstention |
 | Exposure of private core via public demo | Synthetic-by-default delivery: the public showcase serves fixture data unless an operator configures a server-only bridge; no bearer token is exposed to the browser and every bridge failure degrades to synthetic data |
 

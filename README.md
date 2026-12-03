@@ -11,7 +11,7 @@ A public engineering case study for a private compliance-AI product prototype.
 1. [One-minute overview](#1-one-minute-overview) — what it does and who decides.
 2. [Public architecture](#4-public-architecture) — five stages, one human gate.
 3. [Two bugs worth discussing](#7-two-bugs-worth-discussing) — the honest engineering.
-4. [What the numbers do and do not show](#6-evaluation-evidence).
+4. [What the numbers do and do not show](#6-evaluation-evidence), including the [fine-tuned 3B drafter](#61-fine-tuned-drafter).
 5. [What I would build next](#9-known-gaps-and-what-i-would-build-next).
 
 The long version follows. [ARCHITECTURE.md](ARCHITECTURE.md) covers design, [EVALUATION.md](EVALUATION.md) covers evidence, [LIMITATIONS.md](LIMITATIONS.md) covers what is missing.
@@ -60,6 +60,8 @@ FinSentinel is a single-maintainer project. I directed scope, phase gates, and a
 - added tenant-owned policy manuals with SHA-256 tamper-evident integrity and fail-closed lexical citations (ADR-012);
 - implemented enterprise OIDC SSO with PKCE (Microsoft Entra ID first), server-side sessions, derived CSRF tokens, and immediate database revocation (ADR-014), tested only against a stub identity provider, with no real Entra tenant;
 - built network-boundary evidence: AST static analysis, global test socket guards, and host-process runs under operating-system egress denial (Docker runtime egress is not verified);
+- added an opt-in language-model layer that is off by default and can never change a tier or a review state: per-tenant provider keys sealed at rest, an endpoint policy against request forgery, redaction, and a call ledger (ADR-016, ADR-017);
+- fine-tuned Ministral 3 3B with QLoRA to draft case narratives in which every sentence cites evidence or the model abstains, and served the quantised model locally behind a feature flag (ADR-018);
 - authored the threat model, operational limitations, commercial assurance status matrix, a pre-registered model evaluation protocol, and phase-by-phase evidence records.
 
 ## 4. Public architecture
@@ -153,15 +155,31 @@ The public diagrams are intentionally simplified. They communicate system intent
 
 [EVALUATION.md](EVALUATION.md) lists every published metric with its value, dataset scope, test date, a gate identifier, and whether the run is synthetic, local, mock, or live. Internal commit identifiers are deliberately omitted because the source repository is private.
 
-Current recorded gates (all local, synthetic, mock-mode):
+Current recorded gates (synthetic data; local and mock-mode except where stated):
 
-- **585 unit tests + 186 integration tests + 7 Playwright E2E + 5 Vitest tests** passing on 2026-10-23, plus pipeline verification 29/29, pilot smoke 6/6 and release preflight 4/4 (10 migrations);
+- **697 unit tests + 208 integration tests** passing on 2026-12-03, with **8 Playwright E2E + 13 Vitest tests** in the web gate. Pipeline verification 29/29, pilot smoke 6/6 and release preflight 4/4 were last recorded on 2026-10-23;
 - **ingest p50 28.62 ms**, **scoring p50 6.27 ms at 137.3 events/s**, and **dashboard p50 27.56 ms** in a 100-event benchmark on 2026-10-20;
 - **investigation-pack assembly p50 43.86 ms, p95 45.51 ms, p99 53.25 ms** across 50 synthetic packs, with a CI-adjacent benchmark that fails if pack p95 reaches 60 ms;
 - the 10-case pilot harness measured **p50 76.7 ms** and met its target; the older 177.5 ms figure is historical;
-- **$0.00 provider spend**, because paid provider calls are disabled and a mock provider is used.
+- **$0.00 provider spend for the application gates**, because paid provider calls are disabled and a mock provider is used. The fine-tuning dataset used hosted teacher calls worth $2.33 at list price.
 
 These results describe the synthetic test setup and do not predict real-world fraud-detection performance. Metrics the private records cannot support at this standard are withheld and listed in [EVALUATION.md](EVALUATION.md).
+
+### 6.1 Fine-tuned drafter
+
+A 3B open model, fine-tuned on synthetic cases, writes the narrative section of a case as structured sentences. Each sentence carries evidence IDs. A deterministic validator rejects the whole draft if a citation is missing or invented, a figure is not in the evidence, the tier is wrong, or the wording implies guilt. When the evidence is thin, the correct output is an abstention.
+
+| 280 synthetic cases (half from a scenario held out of training) | Base 3B | Fine-tuned 3B | Fine-tuned, 4-bit GGUF | Teacher (120B) |
+| --- | --- | --- | --- | --- |
+| Draft passes the validator | 1.1% | **99.6%** | **99.6%** | 88.9% |
+| Unsupported sentences | n/a | 0.1% | 0.1% | 2.6% |
+| Abstains when it should | 5.4% | 100% | 100% | 100% |
+
+Training took 140 minutes on one free Kaggle T4. The exported file is 2.15 GB and runs offline on a 16 GB laptop, at a median of 20.4 s per draft over 10 cases.
+
+**What this does not show.** The same validator filtered the training data and scores the output, so the figures measure rule-following, not narrative quality. No person has rated the drafts. The abstention cases were made by removing evidence. All data is synthetic.
+
+**What the real route found.** The first 10 cases through the actual application passed only 4 times, after an offline score of 99.6%. All six rejections were one validator bug: it read digits inside a cited pattern ID as the anomaly score. The eval had missed it because only 6 of its 224 non-abstaining drafts had a score of 1.0, while most demo cases do. The fix has a regression test, changed no offline score, and the next 10 cases all passed.
 
 ## 7. Two bugs worth discussing
 
@@ -210,7 +228,7 @@ These are the gaps I would close before asking a compliance team to pay for the 
 | 3 | **Cold-start alert flood** | Merged to `main` (PR #36) | Multi-state warm-up engine (ADR-013) that backfills and scores historical data without opening cases, holding sparse senders until volume criteria are satisfied. |
 | 4 | **Customer policy citations** | Merged to `main` (PR #36) | Customer-owned AML procedure manuals with database-enforced immutability, SHA-256 tamper verification, and fail-closed lexical citation (ADR-012). |
 | 5 | **Data lifecycle completeness** | Closed (2026-10-22) | Tenant export and purge now cover all tenant tables, including customer profiles, alerts, warm-up records, and policy sections, with an automated completeness invariant test. |
-| 6 | **Network egress containment** | Merged to `main` (PR #36) | Static AST import scanner pinning `auth/oidc.py` as the only outbound module, loopback test socket guard, and host-process runs under macOS `sandbox-exec` egress denial. Docker runtime egress is not verified. |
+| 6 | **Network egress containment** | Merged to `main` (PR #36) | Static AST import scanner limiting outbound code to two modules, the OIDC client and the opt-in AI client (off by default), loopback test socket guard, and host-process runs under macOS `sandbox-exec` egress denial. Docker runtime egress is not verified. |
 | 7 | **External assurance** | Open / roadmap | Clearly separated across 13 external assurance requirements: no pen test, SOC 2, ISO 27001, commercial SLA, cyber insurance, or legal DPA yet. Transparent roadmap prioritized by cost. |
 | 8 | **Audit integrity beyond application privilege** | Gap | Hash chaining and an export path to a SIEM or WORM store, so "append-only" is not only a database privilege claim. |
 | 9 | **Durable workflow and spend state** | Gap | Workflow resume position and provider spend control are in-process today; both need shared, durable state before more than one worker runs. |
@@ -219,11 +237,11 @@ Public-safe decision notes are in [DECISIONS.md](DECISIONS.md).
 
 ## 10. Product status
 
-### Project status: closed at pre-pilot milestone (2026-10-23)
+### Project status: pre-pilot milestone (closed 2026-10-23, AI drafting added 2026-12-02)
 
-FinSentinel is frozen at the current pre-pilot portfolio milestone. No new architecture or feature work should be started until there is external customer, security, or hiring evidence that changes this decision.
+FinSentinel is frozen at the current pre-pilot portfolio milestone. The opt-in AI layer and the fine-tuned drafter were added after the October closeout as a portfolio extension. No new architecture or feature work should be started until there is external customer, security, or hiring evidence that changes this decision.
 
-- **Complete:** the core phases and pilot kit and alert ingestion (ADR-010) are merged. Post-core work (warm-up mode, tenant-owned policy evidence, OIDC with Entra ID first, network-boundary evidence, commercial-assurance status document) is on a stacked feature branch opened as a PR for review, not merged. A closeout pass regenerated the SBOM, made the OIDC client refuse HTTP redirects, closed a pilot token-rule gap in one error handler, and corrected stale documentation.
+- **Complete:** the core phases and pilot kit and alert ingestion (ADR-010) are merged. Post-core work (warm-up mode, tenant-owned policy evidence, OIDC with Entra ID first, network-boundary evidence, commercial-assurance status document) is merged, as are the opt-in AI summary, bring-your-own-model and the fine-tuned drafter. A closeout pass regenerated the SBOM, made the OIDC client refuse HTTP redirects, closed a pilot token-rule gap in one error handler, and corrected stale documentation.
 - **Externally unverified:** no pen test, SOC 2, ISO 27001, customer pilot, buyer interviews, real-data evaluation, production backend deployment, SLA, insurance, or legal review. OIDC is tested only against a stub IdP. Docker runtime egress is not verified. The frontend is a static synthetic showcase.
 - **Reopen criteria:** a real design partner; a pilot that needs a missing control; a blocking security-review finding; a hiring process that needs a deeper demonstration; or a production deployment becoming a real business requirement.
 
@@ -258,12 +276,13 @@ Fully synthetic machine-readable examples live in [examples/synthetic-transactio
 Stack disclosed at a category level (safe to publish):
 
 - **Language and API:** Python 3.12, FastAPI, Pydantic.
-- **Data:** PostgreSQL 16 with row-level security, SQLAlchemy, ten Alembic migrations. Retrieval uses deterministic token overlap plus indexed SQL pre-filters, not vector search.
+- **Data:** PostgreSQL 16 with row-level security, SQLAlchemy, twelve Alembic migrations. Retrieval uses deterministic token overlap plus indexed SQL pre-filters, not vector search.
 - **Orchestration:** LangGraph 0.6.11 five-node workflow with in-process checkpointing.
 - **Scoring:** scikit-learn IsolationForest over 18 versioned features, with a committed artifact manifest and SHA-256 validation.
+- **Language model (optional, off by default):** Ministral 3 3B fine-tuned with PyTorch, Transformers, PEFT and TRL (QLoRA), exported with llama.cpp and served by Ollama.
 - **Evaluation and quality:** pytest (unit, integration, contract, concurrency, replay, citation, cold-start and injection tests), Ruff, Vitest, Playwright, a documentation-claims gate, and a public-safety validator.
 - **Delivery:** Docker Compose local stack and a customer-hosted pilot compose file; GitHub Actions `check.yml` and `security.yml`; Vercel Git integration for the static showcase (preview per pull request, production on `main`); Terraform infrastructure-as-code validated but never deployed.
-- **Web showcase:** Next.js 15 / React 19 / Tailwind v4, Quiet Ledger design system, light and dark themes, 115 kB First Load JS, 7 Playwright E2E and 5 Vitest tests.
+- **Web showcase:** Next.js 15 / React 19 / Tailwind v4, Quiet Ledger design system, light and dark themes, 115 kB First Load JS, 8 Playwright E2E and 13 Vitest tests.
 
 Exact configuration, prompts, schemas, thresholds, and operational details are not published.
 
@@ -275,7 +294,8 @@ Exact configuration, prompts, schemas, thresholds, and operational details are n
 4. **Synthetic evaluation limits.** What the benchmarks do and do not show, why the model claim is deliberately narrow, and how evidence tiers prevent a synthetic result from becoming a capability claim.
 5. **Replay, idempotency, and operational resilience.** Duplicate-versus-conflict semantics, bounded retries, terminal failure, and crash/restart handling.
 6. **Finding and fixing a real performance defect.** The O(n²) ranking bug, how correctness tests hid it, and how the fix was measured and regression-locked.
-7. **Data lifecycle.** What a tenant export contains, what purge deletes, and where the current implementation still falls short.
+7. **Fine-tuning with a validator in the loop.** Why a small model beat its teacher on the checks, why that is not the same as a better narrative, and what an independent judge would add.
+8. **Data lifecycle.** What a tenant export contains, what purge deletes, and where the current implementation still falls short.
 
 ## 14. Contact and links
 
