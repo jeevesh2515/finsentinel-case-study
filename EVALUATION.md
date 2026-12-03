@@ -34,7 +34,7 @@ flowchart LR
 
     subgraph Gates["3. Verification gates"]
         direction TB
-        V1["697 unit + 208 integration"]
+        V1["698 unit + 211 integration"]
         V2["Citation hash verification: 1.0"]
         V3["App gate spend: $0.00 (mock mode)"]
     end
@@ -78,9 +78,9 @@ Except for section 5, all results below are from a single Apple Silicon macOS de
 
 ### 1. Test suite (2026-12-03)
 
-- **Value:** 697 unit tests and 208 integration tests passing; 8 Playwright E2E tests and 13 Vitest tests in the web gate.
+- **Value:** 698 unit tests and 211 integration tests passing; 8 Playwright E2E tests and 13 Vitest tests in the web gate.
 - **Dataset scope:** synthetic fixtures, disposable test databases, and a production web build.
-- **Test date:** 2026-12-03 (Playwright last run 2026-12-02).
+- **Test date:** 2026-12-03.
 - **Identifier:** post-merge local verification and web gate; internal commits omitted (source repository is private).
 - **Run type:** local, synthetic.
 - **Limitations:** a green local suite is not production proof, uptime, or a substitute for independent security testing. Counts grow over time; the 2026-10-23 record was 585 unit / 186 integration, the 2026-10-22 record was 434 unit / 106 integration, the 2026-10-21 record was 404 unit / 95 integration, the 2026-10-17 record was 288 unit / 86 integration, and the 2026-10-12 pilot-kit gate was 285 / 86.
@@ -164,7 +164,7 @@ These numbers appear in earlier public revisions and are kept only so a reader c
 
 | Figure | Earlier value | Current value |
 |---|---|---|
-| Unit / integration tests | 288 / 86 (2026-10-17), 585 / 186 (2026-10-23) | 697 / 208 (2026-12-03) |
+| Unit / integration tests | 288 / 86 (2026-10-17), 585 / 186 (2026-10-23), 697 / 208 (2026-12-03, before two fixes) | 698 / 211 (2026-12-03) |
 | Pack assembly p50 | 177.5 ms (2026-10-09), 243.7 ms (2026-10-17) | 43.86 ms (2026-10-20) |
 | Ingestion throughput | 36.13 req/s (2026-10-07) | 137.3 events/s (2026-10-20) |
 | Model feature count | 14 | 18 |

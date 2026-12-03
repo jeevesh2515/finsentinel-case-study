@@ -157,7 +157,7 @@ The public diagrams are intentionally simplified. They communicate system intent
 
 Current recorded gates (synthetic data; local and mock-mode except where stated):
 
-- **697 unit tests + 208 integration tests** passing on 2026-12-03, with **8 Playwright E2E + 13 Vitest tests** in the web gate. Pipeline verification 29/29, pilot smoke 6/6 and release preflight 4/4 were last recorded on 2026-10-23;
+- **698 unit tests + 211 integration tests** passing on 2026-12-03, with **8 Playwright E2E + 13 Vitest tests** in the web gate. Pipeline verification 29/29, pilot smoke 6/6 and release preflight 4/4 were last recorded on 2026-10-23;
 - **ingest p50 28.62 ms**, **scoring p50 6.27 ms at 137.3 events/s**, and **dashboard p50 27.56 ms** in a 100-event benchmark on 2026-10-20;
 - **investigation-pack assembly p50 43.86 ms, p95 45.51 ms, p99 53.25 ms** across 50 synthetic packs, with a CI-adjacent benchmark that fails if pack p95 reaches 60 ms;
 - the 10-case pilot harness measured **p50 76.7 ms** and met its target; the older 177.5 ms figure is historical;
@@ -276,7 +276,7 @@ Fully synthetic machine-readable examples live in [examples/synthetic-transactio
 Stack disclosed at a category level (safe to publish):
 
 - **Language and API:** Python 3.12, FastAPI, Pydantic.
-- **Data:** PostgreSQL 16 with row-level security, SQLAlchemy, twelve Alembic migrations. Retrieval uses deterministic token overlap plus indexed SQL pre-filters, not vector search.
+- **Data:** PostgreSQL 16 with row-level security, SQLAlchemy, thirteen Alembic migrations. Retrieval uses deterministic token overlap plus indexed SQL pre-filters, not vector search.
 - **Orchestration:** LangGraph 0.6.11 five-node workflow with in-process checkpointing.
 - **Scoring:** scikit-learn IsolationForest over 18 versioned features, with a committed artifact manifest and SHA-256 validation.
 - **Language model (optional, off by default):** Ministral 3 3B fine-tuned with PyTorch, Transformers, PEFT and TRL (QLoRA), exported with llama.cpp and served by Ollama.

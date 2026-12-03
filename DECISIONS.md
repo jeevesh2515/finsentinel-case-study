@@ -196,3 +196,16 @@ These are summaries, not the private architecture decision records. They exist s
 **Consequence.** The fine-tuned model passed 99.6% of 280 synthetic cases and kept that score after 4-bit quantisation, so it can run offline on a laptop. Merged to `main` (PR #41).
 
 **Cost.** The validator is both the training filter and the scorer, so the pass rate cannot show narrative quality. That needs human rating, which has not been done. Local drafts take about 20 seconds.
+
+
+---
+
+## D-017: Open a linked follow-up case when an alert names a closed case
+
+**Context.** An external alert that named an already closed case used to attach to it silently, so no analyst ever saw it. A status check alone does not fix this, because a reviewer can close the case between the check and the write.
+
+**Decision.** Open a new case linked to the closed one and leave the signed-off case unchanged. Alert intake takes the same row lock as a reviewer's transition, so an alert cannot join a case while it is being closed, and concurrent alerts share one follow-up. Reopening the closed case was rejected because it would alter a signed-off record and its audit trail.
+
+**Consequence.** Late alerts reach an analyst and sign-offs stay intact. Found in the project's own review of 2026-11-06 and fixed in PR #47 (ADR-019, migration 0013).
+
+**Cost.** One more case per late alert, and a lock shared between intake and review. Tested on synthetic data only; no independent review has happened.

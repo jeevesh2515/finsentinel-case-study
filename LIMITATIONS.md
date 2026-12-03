@@ -23,7 +23,7 @@ Published so that nothing in this case study can be mistaken for more than it is
 - **Alert ingestion boundary.** The intake accepts external alerts via `POST /api/v1/alerts` (ADR-010) linked to transaction events. However, external alerts do not override the deterministic model tier; the external severity is stored as context only.
 - **No sanctions, PEP, or adverse-media screening.** The customer profile stores declared turnover, corridors, CDD refresh date, and a risk rating. It does not screen against watchlists.
 - **No graph or network analysis across customers.** Similar-case retrieval is transaction-level and bounded.
-- **No FX.** Multi-currency amounts are not normalised into a single reporting currency.
+- **No FX.** Multi-currency amounts are not normalised into a single reporting currency. The 30-day turnover check counts only the customer's declared currency, shows a badge such as "Turnover excludes USD", and reports UNKNOWN instead of NORMAL when some activity was not counted.
 - **No SAR filing format.** The pack is JSON and print-ready HTML, not a goAML or regulator-specific submission file.
 - **No notifications.** There is no email, webhook, or case-management integration. Reviewers poll the dashboard.
 
