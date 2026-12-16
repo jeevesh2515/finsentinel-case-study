@@ -159,7 +159,7 @@ The public diagrams are intentionally simplified. They communicate system intent
 
 Current recorded gates (synthetic data; local and mock-mode except where stated):
 
-- **698 unit tests + 211 integration tests** passing on 2026-12-03, with **8 Playwright E2E + 13 Vitest tests** in the web gate. Pipeline verification 29/29, pilot smoke 6/6 and release preflight 4/4 were last recorded on 2026-10-23;
+- **707 unit tests + 212 integration tests** passing on 2026-12-16, with **8 Playwright E2E + 13 Vitest tests** in the web gate. Pipeline verification 29/29, pilot smoke 6/6 and release preflight 4/4 were last recorded on 2026-10-23;
 - **ingest p50 28.62 ms**, **scoring p50 6.27 ms at 137.3 events/s**, and **dashboard p50 27.56 ms** in a 100-event benchmark on 2026-10-20;
 - **investigation-pack assembly p50 43.86 ms, p95 45.51 ms, p99 53.25 ms** across 50 synthetic packs, with a CI-adjacent benchmark that fails if pack p95 reaches 60 ms;
 - the 10-case pilot harness measured **p50 76.7 ms** and met its target; the older 177.5 ms figure is historical;
@@ -185,9 +185,9 @@ Training took 140 minutes on one free Kaggle T4. The exported file is 2.15 GB an
 
 ### 6.2 What happens when a review fails?
 
-A draft can pass every citation check and still belong to a review that cannot proceed. I found that the API could call the model before rejecting a requested change of state. On a separate development branch, I moved the eligibility check ahead of the call and kept a second check under a database lock in case another reviewer acted in the meantime.
+A draft can pass every citation check and still belong to a review that cannot proceed. I found that the API could call the model before rejecting a requested change of state. I moved the eligibility check ahead of the call and kept a second check under a database lock in case another reviewer acted in the meantime.
 
-I also tested what happens if someone edits the generated summary between preview and confirmation. The application now checks a signature covering the case, model and summary on that branch. In the browser test, the valid transition went through and the altered summary stayed out of the case file. [See the branch results and remaining limits](EVALUATION.md#6-review-workflow-tests-2026-12-05).
+I also tested what happens if someone edits the generated summary between preview and confirmation. The application now checks a signature covering the case, model and summary. In the browser test, the valid transition went through and the altered summary stayed out of the case file. [See the workflow tests and remaining limits](EVALUATION.md#6-review-workflow-tests-2026-12-05).
 
 ## 7. Two bugs worth discussing
 

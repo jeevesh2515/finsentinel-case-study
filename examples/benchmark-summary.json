@@ -7,15 +7,15 @@
     {
       "name": "test_suite",
       "value": {
-        "unit_passing": 698,
-        "integration_passing": 211,
+        "unit_passing": 707,
+        "integration_passing": 212,
         "playwright_e2e": 8,
         "vitest_tests": 13
       },
-      "date": "2026-12-03",
-      "gate": "post-merge local verification and web gate",
+      "date": "2026-12-16",
+      "gate": "local verification of the merge candidate and GitHub web checks",
       "run_type": "local-synthetic",
-      "limitations": "Local suites only; not production proof. The record earlier on 2026-12-03, before two fixes, was 697 unit / 208 integration, the 2026-10-23 record was 585 unit / 186 integration, the 2026-10-22 record was 434 unit / 106 integration, the 2026-10-21 record was 404 unit / 95 integration, and the 2026-10-17 record was 288 unit / 86 integration."
+      "limitations": "Local suites only; not production proof. The 2026-12-03 baseline was 698 unit / 211 integration. The record earlier on 2026-12-03, before two fixes, was 697 unit / 208 integration, the 2026-10-23 record was 585 unit / 186 integration, the 2026-10-22 record was 434 unit / 106 integration, the 2026-10-21 record was 404 unit / 95 integration, and the 2026-10-17 record was 288 unit / 86 integration."
     },
     {
       "name": "ingestion",
@@ -98,7 +98,7 @@
       "date": "2026-12-05",
       "gate": "development branch review workflow",
       "run_type": "local-synthetic",
-      "limitations": "Separate from the merged baseline. Ten local drafts cannot establish writing quality or a speed improvement."
+      "limitations": "Original development run before the 16 December merge. Ten local drafts cannot establish writing quality or a speed improvement."
     },
     {
       "name": "fine_tuned_drafter_validator_pass_pct",
