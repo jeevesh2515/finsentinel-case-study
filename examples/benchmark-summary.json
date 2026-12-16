@@ -93,6 +93,14 @@
       "limitations": "Mock provider with paid access disabled; says nothing about cost under real provider usage."
     },
     {
+      "name": "development_branch_review_checks",
+      "value": { "unit_passing": 707, "integration_passing": 212, "playwright_e2e": 8, "vitest_tests": 13, "pipeline_passing": 29, "pipeline_total": 29, "drafts_accepted": 10, "drafts_total": 10, "median_draft_seconds": 19.0 },
+      "date": "2026-12-05",
+      "gate": "development branch review workflow",
+      "run_type": "local-synthetic",
+      "limitations": "Separate from the merged baseline. Ten local drafts cannot establish writing quality or a speed improvement."
+    },
+    {
       "name": "fine_tuned_drafter_validator_pass_pct",
       "value": { "base_3b": 1.1, "fine_tuned_3b": 99.6, "fine_tuned_3b_q4_gguf": 99.6, "teacher_120b": 88.9, "cases": 280 },
       "date": "2026-12-02",

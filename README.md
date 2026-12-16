@@ -6,6 +6,8 @@ A public engineering case study for a private compliance-AI product prototype.
 >
 > All published results come from synthetic or mock data on a local development machine. Nothing here is a claim of real-world fraud-detection performance or regulatory compliance. See [EVALUATION.md](EVALUATION.md) and [LIMITATIONS.md](LIMITATIONS.md).
 
+**What I learned from six rejected drafts.** I fine-tuned Ministral 3 3B with QLoRA for FinSentinel. The base model passed my validator on 3 of 280 synthetic cases. The tuned model passed on 279. Then I tested the application’s review workflow. Only 4 of 10 drafts passed. [The bug was in how I checked citations](#61-fine-tuned-drafter).
+
 ## Review this in five minutes
 
 1. [One-minute overview](#1-one-minute-overview) — what it does and who decides.
@@ -180,6 +182,12 @@ Training took 140 minutes on one free Kaggle T4. The exported file is 2.15 GB an
 **What this does not show.** The same validator filtered the training data and scores the output, so the figures measure rule-following, not narrative quality. No person has rated the drafts. The abstention cases were made by removing evidence. All data is synthetic.
 
 **What the real route found.** The first 10 cases through the actual application passed only 4 times, after an offline score of 99.6%. All six rejections were one validator bug: it read digits inside a cited pattern ID as the anomaly score. The eval had missed it because only 6 of its 224 non-abstaining drafts had a score of 1.0, while most demo cases do. The fix has a regression test, changed no offline score, and the next 10 cases all passed.
+
+### 6.2 What happens when a review fails?
+
+A draft can pass every citation check and still belong to a review that cannot proceed. I found that the API could call the model before rejecting a requested change of state. On a separate development branch, I moved the eligibility check ahead of the call and kept a second check under a database lock in case another reviewer acted in the meantime.
+
+I also tested what happens if someone edits the generated summary between preview and confirmation. The application now checks a signature covering the case, model and summary on that branch. In the browser test, the valid transition went through and the altered summary stayed out of the case file. [See the branch results and remaining limits](EVALUATION.md#6-review-workflow-tests-2026-12-05).
 
 ## 7. Two bugs worth discussing
 

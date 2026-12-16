@@ -158,6 +158,21 @@ Source record: the project's dated 10-case pilot-pack evaluation.
 - **Provider spend:** teacher calls worth $2.33 at list price across two dataset versions, $1.21 of it for the final one. Kaggle time was free.
 - **Limitations:** the validator that scores the drafts also filtered the training data, so a pass shows rule-following, not narrative quality. No person has rated the drafts. Abstention cases were built by removing evidence. One scenario is held out. Ten cases are a smoke test, not a pass rate.
 
+### 6. Review workflow tests (2026-12-05)
+
+I tested these changes on a development branch. The merged baseline remains the 3 December record above.
+
+| Synthetic test | Recorded result | What I checked |
+|---|---|---|
+| Backend | 707 unit and 212 integration tests passed | Review eligibility before the API calls the model, malformed model output and validation of cited facts |
+| Web | 13 Vitest and 8 Playwright tests passed | Web regression suite |
+| Pipeline | 29/29 checks passed | The local demo also assigned the expected priority in all three scenarios |
+| Local drafting | 10/10 accepted, median 19.0 seconds per draft | Quantised Ministral on a 16 GB MacBook Air through Ollama |
+
+In a separate browser check, I confirmed a signed summary and then tried an edited one. Only the original could be attached. A restart between preview and confirmation can also invalidate a genuine summary. The dashboard preview can still request a draft before the case is eligible.
+
+The two laptop runs used small samples. Their medians cannot establish a speed improvement. No human reviewer scored the writing.
+
 ## Superseded figures
 
 These numbers appear in earlier public revisions and are kept only so a reader can reconcile them. They are not current.
